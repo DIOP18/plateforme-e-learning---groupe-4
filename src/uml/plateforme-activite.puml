@@ -1,0 +1,49 @@
+@startuml
+skinparam conditionStyle diamond
+
+|Étudiant|
+start
+:Accéder à l'espace de formation;
+:Sélectionner la formation en cours;
+
+|Système|
+:Charger le tableau de bord de la formation;
+:Récupérer la progression de l'étudiant;
+:Afficher la liste des chapitres/cours;
+
+|Étudiant|
+:Sélectionner un cours à étudier;
+
+|Système|
+if (L'étudiant est-il inscrit à cette formation ?) then (non)
+  |Système|
+  :Afficher un message d'erreur;
+  stop
+else (oui)
+  |Système|
+  :Afficher le contenu du cours\n(Vidéos, textes, documents);
+endif
+
+|Étudiant|
+repeat
+  :Consulter le matériel pédagogique (lire/visionner);
+backward:Continuer la lecture;
+repeat while (Cours terminé ?) is (non) -> (oui)
+
+:Cliquer sur "Marquer comme terminé";
+
+|Système|
+:Enregistrer la fin du cours;
+:Mettre à jour la progression de l'étudiant;
+
+if (Est-ce le dernier cours de la formation ?) then (oui)
+  :Déclencher la génération de l'attestation;
+  :Notifier l'étudiant;
+else (non)
+  :Proposer le cours suivant;
+endif
+
+|Étudiant|
+:Prendre connaissance de la mise à jour;
+stop
+@enduml
