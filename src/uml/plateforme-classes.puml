@@ -1,0 +1,114 @@
+@startuml
+skinparam classAttributeIconSize 0
+left to right direction
+
+' --- ABSTRACTION / ACTEURS ---
+abstract class Utilisateur {
+    # id: int
+    # nom: string
+    # prenom: string
+    # email: string
+    # motDePasse: string
+    + seConnecter(): bool
+    + modifierProfil()
+    ' Les méthodes de gestion du cycle de vie de l'utilisateur vont ici
+    + {static} creerUtilisateur(): Utilisateur
+    + modifierAcces()
+    + supprimerUtilisateur()
+}
+
+class Etudiant {
+    - dateInscription: Date
+}
+
+class Enseignant {
+    - specialite: string
+}
+
+class Administrateur {
+    ' Cette classe devient "vide" de méthodes car elle n'est qu'un rôle
+    ' qui a le droit d'appeler les méthodes de la classe Utilisateur ou Formation
+}
+
+' Héritage
+Utilisateur <|-- Etudiant
+Utilisateur <|-- Enseignant
+Utilisateur <|-- Administrateur
+
+' --- STRUCTURE PÉDAGOGIQUE ---
+class Formation {
+    - id: int
+    - titre: string
+    - description: string
+    - dateCreation: Date
+    ' C'est la formation qui se gère elle-même
+    + {static} creerFormation(): Formation
+    + modifierFormation()
+    + supprimerFormation()
+    + attribuerEnseignant(e: Enseignant)
+    + inscrireEtudiant(e: Etudiant)
+}
+
+class Cours {
+    - id: int
+    - titre: string
+    - contenu: text
+    - ordre: int
+    ' C'est le cours qui s'ajoute ou se modifie
+    + {static} ajouterCours(): Cours
+    + modifierCours()
+}
+
+class Quiz {
+    - id: int
+    - titre: string
+    - noteMaximale: int
+    ' Le quiz gère sa propre création et sa correction
+    + {static} creerQuiz(): Quiz
+    + corrigerQuiz()
+}
+
+class Question {
+    - id: int
+    - enonce: string
+    - reponseCorrecte: string
+}
+
+' --- SUIVI ET RÉSULTATS ---
+class Progression {
+    - pourcentageAvancement: float
+    - dateDerniereActivite: Date
+    ' La progression se met à jour elle-même suite à une action
+    + mettreAJour()
+}
+
+class Note {
+    - valeur: float
+    - dateObtention: Date
+    ' C'est la note qui est attribuée/générée
+    + {static} attribuerNote()
+}
+
+class Attestation {
+    - id: int
+    - dateEmission: Date
+    - codeVerification: string
+    + genererAttestation()
+}
+
+' --- RELATIONS / ASSOCIATIONS ---
+Enseignant "1" -- "0..*" Formation : Enseigne >
+Formation "1" *-- "1..*" Cours : Contient >
+Cours "1" *-- "0..*" Quiz : Évalue par >
+Quiz "1" *-- "1..*" Question : Compose >
+
+Etudiant "0..*" -- "0..*" Formation : S'inscrit à >
+(Etudiant, Formation) .. Progression
+
+Etudiant "1" -- "0..*" Note : Obtient >
+Quiz "1" -- "0..*" Note : Génère >
+
+Etudiant "1" -- "0..*" Attestation : Reçoit >
+Formation "1" -- "0..*" Attestation : Certifie >
+
+@endum
