@@ -1,0 +1,84 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Utilisateur" as User
+actor "Étudiant" as Student
+actor "Enseignant" as Teacher
+actor "Administrateur" as Admin
+
+' Héritage des acteurs
+User <|-- Student
+User <|-- Teacher
+User <|-- Admin
+
+rectangle "Plateforme E-Learning" {
+
+    ' Cas d'utilisation de l'Utilisateur général
+    usecase "S'inscrire à la plateforme" as Register
+    usecase "Se connecter" as Login
+
+    User --> Register
+    User --> Login
+
+    ' Cas d'utilisation de l'Étudiant
+    usecase "S'inscrire à une formation" as RegisterCourse
+    usecase "Suivre un cours" as FollowCourse
+    usecase "Réaliser un quiz" as TakeQuiz
+    usecase "Consulter ses notes" as ViewGrades
+    usecase "Consulter sa progression" as ViewProgress
+    usecase "Télécharger son attestation" as DownloadCert
+
+    Student --> RegisterCourse
+    Student --> FollowCourse
+    Student --> TakeQuiz
+    Student --> ViewGrades
+    Student --> ViewProgress
+    Student --> DownloadCert
+
+    ' Cas d'utilisation de l'Enseignant
+    usecase "Ajouter un cours" as AddCourse
+    usecase "Suivre l'avancement des cours" as TrackCourses
+    usecase "Créer un quiz" as CreateQuiz
+    usecase "Corriger les quiz" as GradeQuiz
+    usecase "Consulter les résultats des étudiants" as ViewStudentResults
+    usecase "Suivre la progression des étudiants" as TrackStudentProgress
+
+    Teacher --> AddCourse
+    Teacher --> TrackCourses
+    Teacher --> CreateQuiz
+    Teacher --> GradeQuiz
+    Teacher --> ViewStudentResults
+    Teacher --> TrackStudentProgress
+
+    ' Cas d'utilisation de l'Administrateur
+    usecase "Créer un utilisateur" as CreateUser
+    usecase "Modifier les accès d'un utilisateur" as EditUser
+    usecase "Supprimer un utilisateur" as DeleteUser
+    usecase "Créer une formation" as CreateProg
+    usecase "Modifier une formation" as EditProg
+    usecase "Supprimer une formation" as DeleteProg
+    usecase "Attribuer une formation à un enseignant" as AssignTeacher
+
+    Admin --> CreateUser
+    Admin --> EditUser
+    Admin --> DeleteUser
+    Admin --> CreateProg
+    Admin --> EditProg
+    Admin --> DeleteProg
+    Admin --> AssignTeacher
+
+    ' Cas d'utilisation techniques / partagés (Inclusions)
+    usecase "Mettre à jour la progression" as UpdateProgress
+    usecase "Attribuer les notes" as AssignGrades
+
+    ' Relations d'inclusion logiques
+    FollowCourse .> RegisterCourse : <<include>>
+    TakeQuiz .> GradeQuiz : <<include>>
+    GradeQuiz .> AssignGrades : <<include>>
+    AssignGrades .> UpdateProgress : <<include>>
+
+    note right of CreateQuiz : L'enseignant crée les quiz\nassociés et suit la progression.
+    note right of CreateUser : L'administrateur gère les\nutilisateurs de la plateforme.
+}
+@endum
