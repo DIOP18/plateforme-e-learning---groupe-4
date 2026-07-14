@@ -1,0 +1,49 @@
+@startuml
+<style>
+sequenceDiagram {
+    boxPadding 10
+    participantPadding 10
+}
+</style>
+
+actor Étudiant
+participant Système
+
+autonumber
+
+Étudiant -> Système : accederEspaceFormation()
+activate Système
+Système --> Étudiant : afficherTableauDeBord()
+deactivate Système
+
+Étudiant -> Système : selectionnerFormation(idFormation)
+activate Système
+Système -> Système : verifierInscription(idEtudiant, idFormation)
+alt Étudiant non inscrit
+    Système --> Étudiant : messageErreur("Accès refusé")
+else Étudiant inscrit
+    Système --> Étudiant : afficherListeCours(progression)
+end
+deactivate Système
+
+Étudiant -> Système : selectionnerCours(idCours)
+activate Système
+Système --> Étudiant : afficherContenuCours(idCours)
+deactivate Système
+
+loop Lecture du cours
+    Étudiant -> Étudiant : consulterMateriel()
+end
+
+Étudiant -> Système : marquerCommeTermine(idCours)
+activate Système
+Système -> Système : mettreAJourProgression(idEtudiant, idCours)
+Système --> Étudiant : confirmerMiseAJour(nouvelleProgression)
+
+alt C'est le dernier cours de la formation
+    Système -> Système : genererAttestation(idEtudiant, idFormation)
+    Système --> Étudiant : notifierReussite()
+end
+deactivate Système
+
+@endum
